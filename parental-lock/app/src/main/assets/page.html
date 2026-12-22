@@ -254,7 +254,7 @@ nav button[aria-selected="true"] svg{fill:var(--amber-ink)}
 
 <script>
 var ZH = /^zh/i.test(navigator.language || '');
-var T = ZH ? {title:'電視家長鎖',taipei:'台北',keyboard:'鍵盤',voice:'按一下說話',typeHere:'打字，按送出才會傳到電視',kbMode:'切換數字或文字鍵盤',toText:'文字',send:'送出',close:'收起',del:'刪除一個字',enter:'確認（Enter）',sent:'已送出',listening:'請說話，說完會自動送出',waitTv:'等電視準備聽…',e_voice_over:'語音已結束',sending:'送到電視…',voiceDone:'已送出語音',micNo:'手機不給麥克風權限',needHttps:'鍵盤和語音要用 https 網址開這一頁',e_text_len:'最多 200 個字',e_voice_short:'太短了，按住久一點再說',e_bad_request:'送不出去',watching:'正在看：',watchedToday:'今天已看',unlocksToday:'今天解鎖',settings:'設定',
+var T = ZH ? {title:'電視家長鎖',taipei:'台北',keyboard:'鍵盤',voice:'按一下說話',typeHere:'打字，按送出才會傳到電視',kbMode:'切換數字或文字鍵盤',toText:'文字',send:'送出',close:'收起',del:'刪除一個字',enter:'確認（Enter）',sent:'已送出',listening:'請說話，說完會自動送出',waitTv:'等電視準備聽…',e_voice_over:'語音已結束',sending:'送到電視…',voiceDone:'已送出語音',micNo:'手機不給麥克風權限',needHttps:'鍵盤和語音要用 https 網址開這一頁',e_text_len:'最多 200 個字',e_voice_short:'太短了，按住久一點再說',e_bad_request:'送不出去',watching:'正在看：',paused:'暫停中（電視沒開）',watchedToday:'今天已看',unlocksToday:'今天解鎖',settings:'設定',
   setupTitle:'第一次使用：設定 6 位數 PIN',newPin:'新 PIN',again:'再輸入一次',savePin:'儲存 PIN',
   step1:'看多久',step2:'PIN',unlock:'解鎖',holdLock:'按住 3 秒立刻鎖定',locking:'已鎖定',
   more:'更多',recovery:'救援碼',recoveryGo:'輸入 PIN 產生救援碼',recoveryNew:'輸入 PIN 換一組新的',recNone:'⚠ 還沒設定救援碼。手機連不到電視時（Tailscale 斷線、換路由器、忘記 PIN），電視會解不開。',recSet:'已設定。換一組新的，舊的就不能用。',recShown:'現在就存進密碼管理器：這組只顯示這一次。電視鎖住時按住 OK 5 秒輸入。',update:'更新',version:'目前版本 ',newVersion:'有新版 ',upToDate:'已是最新版',updateGo:'輸入 PIN 更新',updDownloading:'電視正在下載新版…',updConfirm:'電視上出現安裝畫面了：用遙控器選「安裝」',e_no_update:'已經是最新版',e_install_off:'電視還不允許這個 App 安裝更新：照 README「更新」一節打開一次',e_update_bad:'下載到的檔案不對，沒有安裝',e_update_key:'新版的簽章和電視上的不同，沒有安裝：照 README「第一次換成正式版」做一次',e_update_fail:'更新失敗，稍後再試',openSettings:'開放電視設定 5 分鐘（電視要先解鎖）',openSettingsGo:'開放設定',settingsHelp:'5 分鐘後設定會自動關閉。',
@@ -274,7 +274,7 @@ var T = ZH ? {title:'電視家長鎖',taipei:'台北',keyboard:'鍵盤',voice:'�
   slot:'按鈕 ',slotOf:' 要開：',none:'（空）',appPin:'PIN',save:'儲存（要 PIN）',saved:'已儲存',
   e_launch_fail:'開不了這個 App',e_remote_off:'遙控器還沒設定（見 pi-relay 說明）',
   e_remote_locked:'電視鎖定中，解鎖後才能遙控',e_remote_fail:'按鍵沒送到（樹莓派連不到？）'}
-: {title:'Parental Lock',taipei:'Taipei',keyboard:'Keyboard',voice:'Tap to talk',typeHere:'Type, then Send',kbMode:'Number or text keyboard',toText:'ABC',send:'Send',close:'Close',del:'Delete',enter:'Enter',sent:'Sent',listening:'Speak now; it sends when you stop',waitTv:'Waiting for the TV…',e_voice_over:'Voice ended',sending:'Sending to the TV…',voiceDone:'Voice sent',micNo:'The phone did not allow the microphone',needHttps:'Keyboard and voice need the https address',e_text_len:'200 characters at most',e_voice_short:'Too short: hold a little longer',e_bad_request:'Could not send',watching:'Watching: ',watchedToday:'Watched today',unlocksToday:'Unlocks today',settings:'Settings',
+: {title:'Parental Lock',taipei:'Taipei',keyboard:'Keyboard',voice:'Tap to talk',typeHere:'Type, then Send',kbMode:'Number or text keyboard',toText:'ABC',send:'Send',close:'Close',del:'Delete',enter:'Enter',sent:'Sent',listening:'Speak now; it sends when you stop',waitTv:'Waiting for the TV…',e_voice_over:'Voice ended',sending:'Sending to the TV…',voiceDone:'Voice sent',micNo:'The phone did not allow the microphone',needHttps:'Keyboard and voice need the https address',e_text_len:'200 characters at most',e_voice_short:'Too short: hold a little longer',e_bad_request:'Could not send',watching:'Watching: ',paused:'Paused (TV off)',watchedToday:'Watched today',unlocksToday:'Unlocks today',settings:'Settings',
   setupTitle:'First time: choose a 6-digit PIN',newPin:'New PIN',again:'Once more',savePin:'Save PIN',
   step1:'How long',step2:'PIN',unlock:'Unlock',holdLock:'Hold 3 s to lock now',locking:'Locked',
   more:'More',recovery:'Recovery code',recoveryGo:'Make a recovery code with the PIN',recoveryNew:'Make a new one with the PIN',recNone:'⚠ No recovery code yet. If the phone cannot reach the TV (Tailscale down, a new router, a forgotten PIN), the TV stays locked.',recSet:'Set. A new one stops the old one working.',recShown:'Save it in a password manager now: it is shown this once. On the locked TV, hold OK for 5 s to type it.',update:'Update',version:'Version ',newVersion:'New version ',upToDate:'up to date',updateGo:'Update with the PIN',updDownloading:'The TV is downloading it…',updConfirm:'The TV shows the install screen: choose Install with the remote',e_no_update:'Already up to date',e_install_off:'The TV does not let this app install updates yet: see Updating in the README',e_update_bad:'The download was not this app; nothing installed',e_update_key:'The new version has a different key; nothing installed: see the README, first switch to releases',e_update_fail:'The update failed; try again later',openSettings:'Open TV Settings for 5 min (TV unlocked first)',openSettingsGo:'Open Settings',settingsHelp:'Settings close by themselves after 5 minutes.',
@@ -374,10 +374,10 @@ function draw() {
     return;
   }
   $('dot').className = 'dot on'; $('online').textContent = T.online;
-  var left = Math.max(0, s.remainingSec - Math.floor((Date.now() - lastOk) / 1000));
+  var left = Math.max(0, s.remainingSec - (s.paused ? 0 : Math.floor((Date.now() - lastOk) / 1000)));
   var shut = s.locked || left <= 0;
   if (shut) { big(LOCK_ICON); $('label').textContent = T.locked; ring('var(--red)', 1); }
-  else { big(mmss(left)); $('label').textContent = T.open; ring(left <= 600 ? 'var(--amber)' : 'var(--green)', s.durationSec ? Math.min(1, left / s.durationSec) : 1); }
+  else { big(mmss(left)); $('label').textContent = s.paused ? T.paused : T.open; ring(left <= 600 ? 'var(--amber)' : 'var(--green)', s.durationSec ? Math.min(1, left / s.durationSec) : 1); }
   $('showing').textContent = T[s.showing] || s.showing || '—';
   $('watched').textContent = hm(s.watchedTodaySec);
   $('unlocks').textContent = s.unlocksToday + T.times;
@@ -393,7 +393,7 @@ function draw() {
   $('pin2').hidden = used === 0 || used >= max;
   // Remote tab.
   $('noremote').hidden = !!s.remote; $('remote').hidden = !s.remote;
-  $('rstate').textContent = shut ? T.locked : T.remain + mmss(left) + (ZH ? '' : ' ' + T.open);
+  $('rstate').textContent = shut ? T.locked : s.paused ? T.paused + ' ' + mmss(left) : T.remain + mmss(left) + (ZH ? '' : ' ' + T.open);
   $('rstate').className = shut ? 'rstate locked' : left <= 600 ? 'rstate num warn' : 'rstate num';
   $('tab-remote').classList.toggle('locked-remote', shut);
   drawApps(s.apps || []);

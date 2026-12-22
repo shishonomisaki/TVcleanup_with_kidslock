@@ -274,6 +274,7 @@ final class WebServer {
         return new JSONObject()
                 .put("locked", state.locked())
                 .put("remainingSec", state.remainingMs() / 1000)
+                .put("paused", state.paused() && !state.locked())
                 .put("settingsOpen", state.settingsOpen())
                 .put("settingsLeftSec", state.settingsLeftMs() / 1000)
                 .put("hasPin", state.hasPin())

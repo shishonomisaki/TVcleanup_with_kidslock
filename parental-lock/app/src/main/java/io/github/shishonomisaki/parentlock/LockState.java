@@ -2,6 +2,7 @@ package io.github.shishonomisaki.parentlock;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.PowerManager;
 import android.os.SystemClock;
 import android.provider.Settings;
 
@@ -11,7 +12,9 @@ import java.security.SecureRandom;
 /**
  * Everything the guard needs to know, and nothing else. The TV is locked unless a parent has opened a window:
  * the window is stored against the uptime clock and the boot count, so a reboot, a clock change or a power
- * cut always lands back on the lock screen. A window that runs past midnight is not cut short.
+ * cut always lands back on the lock screen. The window only runs while the screen is on: in standby what is
+ * left is set aside, and dropped if the TV is not turned on again that day. A window being watched past
+ * midnight is not cut short.
  */
 final class LockState {
     static final int[] CHOICES = {30, 60, 90, 120};
@@ -83,8 +86,29 @@ final class LockState {
     /** Milliseconds of viewing left; 0 means locked. */
     synchronized long remainingMs() {
         if (prefs.getInt("boot", -2) != bootCount()) return 0;
+        if (paused()) return today().equals(prefs.getString("pausedDay", "")) ? prefs.getLong("pausedLeft", 0) : 0;
         long left = prefs.getLong("until", 0) - SystemClock.elapsedRealtime();
         return Math.max(0, left);
+    }
+
+    synchronized boolean paused() {
+        return prefs.contains("pausedLeft");
+    }
+
+    /** Stops the window while the screen is off (standby) and restarts it when on. A screensaver counts as on. */
+    synchronized void syncScreen() {
+        boolean on = context.getSystemService(PowerManager.class).isInteractive();
+        if (on && paused()) {
+            long left = remainingMs();
+            android.util.Log.i("ParentLock", "screen on: resume, " + left / 1000 + " s left");
+            prefs.edit().putLong("until", SystemClock.elapsedRealtime() + left).remove("pausedLeft").apply();
+        } else if (!on && !paused()) {
+            long left = remainingMs();
+            if (left > 0) {
+                android.util.Log.i("ParentLock", "screen off: pause, " + left / 1000 + " s left");
+                prefs.edit().putLong("pausedLeft", left).putString("pausedDay", today()).apply();
+            }
+        }
     }
 
     boolean locked() {
@@ -108,7 +132,9 @@ final class LockState {
                 .putLong("until", SystemClock.elapsedRealtime() + minutes * 60_000L)
                 .putLong("durationMs", minutes * 60_000L)
                 .putInt("extensions", 0)
+                .remove("pausedLeft")
                 .putInt("unlocks", prefs.getInt("unlocks", 0) + 1).apply();
+        syncScreen();   // opened with the TV off: it starts counting when the TV comes on
     }
 
     // "+30 min" on an open window: three times per unlock at most, from the second time on with the PIN (WebServer).
@@ -122,7 +148,8 @@ final class LockState {
 
     synchronized void extend() {
         long add = EXTEND_MINUTES * 60_000L;
-        prefs.edit().putLong("until", prefs.getLong("until", 0) + add)
+        String key = paused() ? "pausedLeft" : "until";
+        prefs.edit().putLong(key, prefs.getLong(key, 0) + add)
                 .putLong("durationMs", prefs.getLong("durationMs", 0) + add)
                 .putInt("extensions", extensions() + 1).apply();
     }
@@ -134,8 +161,12 @@ final class LockState {
 
     // Today's totals for the phone page, reset at midnight (local time).
 
+    private static String today() {
+        return new java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.ROOT).format(new java.util.Date());
+    }
+
     private void rollDay() {
-        String today = new java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.ROOT).format(new java.util.Date());
+        String today = today();
         if (!today.equals(prefs.getString("day", ""))) {
             prefs.edit().putString("day", today).putLong("watchedMs", 0).putInt("unlocks", 0).apply();
         }
@@ -157,7 +188,7 @@ final class LockState {
     }
 
     synchronized void lock() {
-        prefs.edit().putLong("until", 0).putLong("settingsUntil", 0).apply();
+        prefs.edit().putLong("until", 0).putLong("settingsUntil", 0).remove("pausedLeft").apply();
     }
 
     synchronized void openSettings(int minutes) {

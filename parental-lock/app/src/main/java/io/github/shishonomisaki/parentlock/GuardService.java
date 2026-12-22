@@ -60,7 +60,7 @@ public class GuardService extends AccessibilityService {
         @Override
         public void run() {
             long now = android.os.SystemClock.elapsedRealtime();
-            if (lastCheck != 0 && state != null && !state.locked()) {
+            if (lastCheck != 0 && state != null && !state.locked() && !state.paused()) {
                 state.addWatched(Math.min(now - lastCheck, CHECK_MS * 2));
             }
             lastCheck = now;
@@ -150,8 +150,19 @@ public class GuardService extends AccessibilityService {
         countdown = new Countdown(this, state);
         server = new WebServer(this, state);
         server.start();
+        android.content.IntentFilter screen = new android.content.IntentFilter(Intent.ACTION_SCREEN_ON);
+        screen.addAction(Intent.ACTION_SCREEN_OFF);
+        registerReceiver(screenReceiver, screen);
         handler.post(check);
     }
+
+    /** Standby and wake: stop or restart the countdown at once, not at the next periodic check. */
+    private final android.content.BroadcastReceiver screenReceiver = new android.content.BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            enforce(null);
+        }
+    };
 
     @Override
     public boolean onKeyEvent(KeyEvent event) {
@@ -195,6 +206,7 @@ public class GuardService extends AccessibilityService {
 
     private void enforce(String foreground) {
         if (state == null) return;
+        state.syncScreen();
         boolean locked = state.locked();
         if (locked != wasLocked) {
             wasLocked = locked;
@@ -355,6 +367,7 @@ public class GuardService extends AccessibilityService {
     public void onDestroy() {
         instance = null;
         handler.removeCallbacksAndMessages(null);
+        try { unregisterReceiver(screenReceiver); } catch (IllegalArgumentException ignored) { }
         ((AudioManager) getSystemService(Context.AUDIO_SERVICE)).unregisterAudioDeviceCallback(deviceCallback);
         if (countdown != null) countdown.hide();
         if (server != null) server.stop();
