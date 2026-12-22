@@ -70,6 +70,9 @@ TV_HOST=<tv ip> RELEASE=1 parental-lock/install.sh
 細節看 [`parental-lock/README.md`](parental-lock/README.md)；遙控器要先裝好 [`pi-relay/`](pi-relay/README.md)。
 **裝好後馬上照 [`docs/RECOVERY.md`](docs/RECOVERY.md) 產生救援碼。**
 
+**每日自動重開電視是選用功能，預設不開啟**：需要的人照
+[`pi-relay/scheduled-reboot/`](pi-relay/scheduled-reboot/README.md) 自行啟用。
+
 ## 不進 git 的東西
 
 電視備份（`backup*/`）、未經檢查的截圖（`shots/`）、ADB 金鑰、轉送程式的 `token` 和配對憑證，`.gitignore` 都擋掉了。

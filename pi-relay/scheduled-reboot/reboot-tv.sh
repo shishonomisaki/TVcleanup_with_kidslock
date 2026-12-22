@@ -41,7 +41,18 @@ memory() {
     } 2>&1 | sed 's/^/    /' | tee -a "$BLOCK"
 }
 
+# Why Netflix last ended, newest first (Android keeps this across reboots; low memory, not responding, ...).
+exits() {
+    log "last Netflix exits:"
+    { tv shell dumpsys activity exit-info com.netflix.ninja | tr -d '\r' |
+        awk '/timestamp=/{sub(/.*timestamp=/,""); t=$1" "substr($2,1,8)}
+             /reason=/ && t!=""{sub(/.*reason=/,""); r=$1" "$2}
+             /importance=/ && t!=""{sub(/.*importance=/,""); print t, "reason", r, "importance", $1; t=""; if (++n==5) exit}'
+    } 2>&1 | sed 's/^/    /' | tee -a "$BLOCK" || true
+}
+
 "$ADB" connect "$TV_ADDR" >/dev/null
+exits
 memory "before the reboot"
 log "rebooting the TV"
 tv reboot

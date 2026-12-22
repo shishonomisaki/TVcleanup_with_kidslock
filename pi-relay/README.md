@@ -47,6 +47,11 @@ tools/tv.py "am broadcast -n io.github.shishonomisaki.parentlock/.AdminReceiver 
 手機頁面第一頁的「按住 3 秒重開電視」由 `relay.py` 用 adb 執行，需要：這台機器裝好 adb、電視的網路 ADB（5555）開著且已授權這台機器，
 並走下面的 HTTPS 網址。不用 PIN，電視重開後是上鎖狀態。
 
+## 每日自動重開（選用，**預設不開啟**）
+
+裝轉送程式不會啟用任何自動重開，需要的人自己照 [`scheduled-reboot/README.md`](scheduled-reboot/README.md) 開啟。
+用途是清掉電視長時間開機累積的記憶體占用：每天 05:00 重開一次，再讓螢幕回到待機。
+
 ## HTTPS（語音、麥克風需要）
 
 手機瀏覽器只在 HTTPS 頁面開放麥克風。用 Tailscale 自己的憑證，免費：
