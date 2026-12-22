@@ -21,6 +21,9 @@ Each one asks the phone page first and is refused while the TV is locked.
     POST /pi/vstart  opens the TV's voice search; answers once the TV listens
     POST /pi/vchunk  body: 16-bit PCM, mono, 8000 Hz, sent while the person speaks
     POST /pi/vend    closes it; the TV also gets closed after 3 s without audio or 15 s in all
+    POST /pi/reboot  restarts the TV over adb (needs adb here, and ADB over the network open on the TV).
+                     Allowed while locked (the TV comes back locked). Its own Content-Type, so that
+                     another website open on the phone can't send it.
 """
 import asyncio
 import hmac
@@ -290,6 +293,28 @@ async def voice_watch(t):
             voice_end()
 
 
+async def adb(*args):
+    """Run adb; its exit code, or None when it is missing or hangs."""
+    p = None
+    try:
+        p = await asyncio.create_subprocess_exec("adb", *args, stdout=asyncio.subprocess.DEVNULL,
+                                                 stderr=asyncio.subprocess.DEVNULL)
+        return await asyncio.wait_for(p.wait(), 15)
+    except (OSError, asyncio.TimeoutError) as e:
+        log.info("adb %s failed: %r", args[0], e)
+        if p is not None and p.returncode is None:
+            p.kill()
+        return None
+
+
+async def reboot_tv():
+    addr = TV + ":5555"
+    await adb("connect", addr)   # exits 0 even when it fails: the reboot's own code is what counts
+    ok = await adb("-s", addr, "reboot") == 0
+    log.info("reboot: %s", "sent" if ok else "failed")
+    return ok
+
+
 async def phone(reader, writer):
     """Text, keyboard keys and voice from the phone page, through tailscale serve."""
     try:
@@ -303,7 +328,7 @@ async def phone(reader, writer):
         if method == "GET" and what == "state":
             # on: True/False as the TV last reported it; None when the relay has no link to the TV (unknown)
             return await answer(writer, 200, {"on": remote.is_on if ready.is_set() else None})
-        if method != "POST" or what not in ("text", "key", "vstart", "vchunk", "vend") \
+        if method != "POST" or what not in ("text", "key", "vstart", "vchunk", "vend", "reboot") \
                 or not 0 <= length <= CHUNK_MAX:
             return await answer(writer, 400, {"error": "bad_request"})
         body = await asyncio.wait_for(reader.readexactly(length), 30)
@@ -324,6 +349,12 @@ async def phone(reader, writer):
             if talk is not None and not talk["over"] and not talk.get("closing"):
                 talk["closing"] = asyncio.get_running_loop().time()   # the TV may still be listening
             return await answer(writer, 200, {"ok": True})
+        if what == "reboot":   # before the lock check: it must work when the phone page doesn't answer
+            if headers.get("content-type") != "application/x-tv-reboot":
+                return await answer(writer, 400, {"error": "bad_request"})
+            if await reboot_tv():
+                return await answer(writer, 200, {"ok": True})
+            return await answer(writer, 502, {"error": "reboot_fail"})
         status = await tv_status()
         if status is None:
             return await answer(writer, 502, {"error": "remote_fail"})

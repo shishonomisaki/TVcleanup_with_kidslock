@@ -42,6 +42,11 @@ tools/tv.py "am broadcast -n io.github.shishonomisaki.parentlock/.AdminReceiver 
   --es host <這台機器的區網IP> --ei port 6480 --es token <token 檔的內容>"
 ```
 
+## 重開電視按鈕（選用）
+
+手機頁面第一頁的「按住 3 秒重開電視」由 `relay.py` 用 adb 執行，需要：這台機器裝好 adb、電視的網路 ADB（5555）開著且已授權這台機器，
+並走下面的 HTTPS 網址。不用 PIN，電視重開後是上鎖狀態。
+
 ## HTTPS（語音、麥克風需要）
 
 手機瀏覽器只在 HTTPS 頁面開放麥克風。用 Tailscale 自己的憑證，免費：
