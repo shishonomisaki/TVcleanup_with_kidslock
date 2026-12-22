@@ -1,0 +1,7 @@
+[Unit]
+Description=Reboot the TV and turn its screen off again
+
+[Service]
+Type=oneshot
+EnvironmentFile=%h/tvremote/scheduled-reboot/reboot.env
+ExecStart=%h/tvremote/scheduled-reboot/reboot-tv.sh
